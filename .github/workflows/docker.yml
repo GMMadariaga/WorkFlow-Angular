@@ -1,0 +1,31 @@
+name: Docker Build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  docker-compose-build:
+    name: Docker Compose Build
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm (needed for frontend Dockerfile)
+        uses: pnpm/action-setup@v4
+        with:
+          version: 11
+
+      - name: Build all images
+        run: docker compose build --no-cache
+        working-directory: WorkFlow-app
+        env:
+          JWT_SECRET: ci-test-secret-key-at-least-32-chars
+
+      - name: Verify images were created
+        run: |
+          docker image ls | grep workflow

@@ -1,0 +1,94 @@
+<div class="dashboard">
+  <header class="page-header">
+    <div>
+      <h1>Hello, {{ auth.currentUser()?.fullName }} 👋</h1>
+      <p class="subtitle">Here's what's happening across your projects.</p>
+    </div>
+    <a mat-raised-button color="primary" routerLink="/projects">
+      <mat-icon>folder_open</mat-icon>
+      View Projects
+    </a>
+  </header>
+
+  @if (loading()) {
+    <mat-progress-bar mode="indeterminate" />
+  } @else {
+    <!-- Stats row -->
+    <div class="stats-grid">
+      <mat-card class="stat-card">
+        <mat-card-content>
+          <div class="stat">
+            <mat-icon color="primary">folder</mat-icon>
+            <div>
+              <span class="stat-value">{{ projects().length }}</span>
+              <span class="stat-label">Total Projects</span>
+            </div>
+          </div>
+        </mat-card-content>
+      </mat-card>
+
+      <mat-card class="stat-card">
+        <mat-card-content>
+          <div class="stat">
+            <mat-icon color="accent">play_circle</mat-icon>
+            <div>
+              <span class="stat-value">{{ activeProjects.length }}</span>
+              <span class="stat-label">Active Projects</span>
+            </div>
+          </div>
+        </mat-card-content>
+      </mat-card>
+
+      <mat-card class="stat-card">
+        <mat-card-content>
+          <div class="stat">
+            <mat-icon style="color: #ff9800">task_alt</mat-icon>
+            <div>
+              <span class="stat-value">{{ totalWorkItems }}</span>
+              <span class="stat-label">Total Work Items</span>
+            </div>
+          </div>
+        </mat-card-content>
+      </mat-card>
+    </div>
+
+    <!-- Recent projects -->
+    <section class="section">
+      <h2>Your Projects</h2>
+
+      @if (projects().length === 0) {
+        <mat-card class="empty-state">
+          <mat-card-content>
+            <mat-icon>folder_off</mat-icon>
+            <p>No projects yet.</p>
+            <a mat-raised-button color="primary" routerLink="/projects">
+              Create your first project
+            </a>
+          </mat-card-content>
+        </mat-card>
+      } @else {
+        <div class="project-grid">
+          @for (project of projects(); track project.id) {
+            <mat-card class="project-card" [routerLink]="['/projects', project.id]">
+              <mat-card-header>
+                <div class="project-key" mat-card-avatar>{{ project.key }}</div>
+                <mat-card-title>{{ project.name }}</mat-card-title>
+                <mat-card-subtitle>
+                  <mat-chip [class]="'status-' + project.status.toLowerCase()">
+                    {{ project.status }}
+                  </mat-chip>
+                </mat-card-subtitle>
+              </mat-card-header>
+              <mat-card-content>
+                <p class="work-items-count">
+                  <mat-icon>task_alt</mat-icon>
+                  {{ project.workItemsCount }} work items
+                </p>
+              </mat-card-content>
+            </mat-card>
+          }
+        </div>
+      }
+    </section>
+  }
+</div>

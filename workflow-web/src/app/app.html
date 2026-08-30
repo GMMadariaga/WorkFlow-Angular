@@ -1,0 +1,39 @@
+@if (auth.isAuthenticated()) {
+  <mat-toolbar color="primary" class="app-toolbar">
+    <a routerLink="/dashboard" class="brand">
+      <mat-icon>hub</mat-icon>
+      <span>WorkFlow</span>
+    </a>
+
+    <nav class="nav-links">
+      <a mat-button routerLink="/dashboard" routerLinkActive="active-link">
+        <mat-icon>dashboard</mat-icon> Dashboard
+      </a>
+      <a mat-button routerLink="/projects" routerLinkActive="active-link">
+        <mat-icon>folder</mat-icon> Projects
+      </a>
+    </nav>
+
+    <span class="spacer"></span>
+
+    <button mat-icon-button [matMenuTriggerFor]="userMenu" aria-label="User menu">
+      <mat-icon>account_circle</mat-icon>
+    </button>
+
+    <mat-menu #userMenu="matMenu">
+      <div class="user-info">
+        <strong>{{ auth.currentUser()?.fullName }}</strong>
+        <small>{{ auth.currentUser()?.email }}</small>
+      </div>
+      <mat-divider></mat-divider>
+      <button mat-menu-item (click)="auth.logout()">
+        <mat-icon>logout</mat-icon>
+        <span>Sign out</span>
+      </button>
+    </mat-menu>
+  </mat-toolbar>
+}
+
+<main class="main-content" [class.no-nav]="!auth.isAuthenticated()">
+  <router-outlet />
+</main>

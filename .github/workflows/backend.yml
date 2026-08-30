@@ -1,0 +1,62 @@
+name: Backend CI
+
+on:
+  push:
+    branches: [main, develop]
+    paths:
+      - 'src/**'
+      - '*.sln'
+      - '.github/workflows/backend.yml'
+  pull_request:
+    branches: [main]
+    paths:
+      - 'src/**'
+
+jobs:
+  build-and-test:
+    name: Build & Test (.NET 9)
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_DB:       workflow_test
+          POSTGRES_USER:     workflow_user
+          POSTGRES_PASSWORD: workflow_pass
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U workflow_user"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup .NET 9
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '9.0.x'
+
+      - name: Restore dependencies
+        run: dotnet restore
+        working-directory: WorkFlow-app
+
+      - name: Build
+        run: dotnet build --no-restore --configuration Release
+        working-directory: WorkFlow-app
+
+      - name: Run tests
+        run: dotnet test --no-build --configuration Release --verbosity normal
+        working-directory: WorkFlow-app
+        env:
+          ConnectionStrings__DefaultConnection: >
+            Host=localhost;Port=5432;Database=workflow_test;
+            Username=workflow_user;Password=workflow_pass
+
+      - name: Docker build (API)
+        run: docker build -f Dockerfile.api -t workflow-api:ci .
+        working-directory: WorkFlow-app

@@ -1,0 +1,87 @@
+<div class="page">
+  <header class="page-header">
+    <h1>Projects</h1>
+    <button mat-raised-button color="primary" (click)="showCreateForm.set(!showCreateForm())">
+      <mat-icon>add</mat-icon>
+      New Project
+    </button>
+  </header>
+
+  @if (showCreateForm()) {
+    <mat-card class="create-form-card">
+      <mat-card-header>
+        <mat-card-title>Create Project</mat-card-title>
+      </mat-card-header>
+      <mat-card-content>
+        <form [formGroup]="createForm" (ngSubmit)="onCreateProject()">
+          <mat-form-field appearance="outline" class="full-width">
+            <mat-label>Project Name *</mat-label>
+            <input matInput formControlName="name" placeholder="e.g. WorkFlow Platform" />
+          </mat-form-field>
+
+          <mat-form-field appearance="outline" class="full-width">
+            <mat-label>Description</mat-label>
+            <textarea matInput formControlName="description" rows="3"></textarea>
+          </mat-form-field>
+
+          <div class="form-actions">
+            <button mat-button type="button" (click)="showCreateForm.set(false)">Cancel</button>
+            <button
+              mat-raised-button
+              color="primary"
+              type="submit"
+              [disabled]="!createForm.value.name?.trim() || creating()"
+            >
+              @if (creating()) { Creating… } @else { Create Project }
+            </button>
+          </div>
+        </form>
+      </mat-card-content>
+    </mat-card>
+  }
+
+  @if (loading()) {
+    <mat-progress-bar mode="indeterminate" />
+  } @else if (projects().length === 0) {
+    <div class="empty-state">
+      <mat-icon>folder_off</mat-icon>
+      <h3>No projects yet</h3>
+      <p>Create your first project to get started.</p>
+    </div>
+  } @else {
+    <div class="project-grid">
+      @for (project of projects(); track project.id) {
+        <mat-card class="project-card" [routerLink]="[project.id]">
+          <mat-card-header>
+            <div class="project-key" mat-card-avatar>{{ project.key }}</div>
+            <mat-card-title>{{ project.name }}</mat-card-title>
+            <mat-card-subtitle>
+              <mat-chip [class]="'status-' + project.status.toLowerCase()">
+                {{ project.status }}
+              </mat-chip>
+            </mat-card-subtitle>
+          </mat-card-header>
+
+          <mat-card-content>
+            <div class="meta">
+              <span>
+                <mat-icon>task_alt</mat-icon>
+                {{ project.workItemsCount }} items
+              </span>
+              <span>
+                <mat-icon>calendar_today</mat-icon>
+                {{ project.createdAt | date:'mediumDate' }}
+              </span>
+            </div>
+          </mat-card-content>
+
+          <mat-card-actions>
+            <a mat-button color="primary" [routerLink]="[project.id, 'board']">
+              <mat-icon>view_kanban</mat-icon> Open Board
+            </a>
+          </mat-card-actions>
+        </mat-card>
+      }
+    </div>
+  }
+</div>

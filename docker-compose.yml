@@ -1,0 +1,57 @@
+services:
+
+  # ─── PostgreSQL ─────────────────────────────────────────────────────────────
+  postgres:
+    image: postgres:17-alpine
+    container_name: workflow-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB:       workflow_db
+      POSTGRES_USER:     workflow_user
+      POSTGRES_PASSWORD: workflow_pass
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U workflow_user -d workflow_db"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # ─── API ─────────────────────────────────────────────────────────────────────
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile.api
+    container_name: workflow-api
+    restart: unless-stopped
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      ConnectionStrings__DefaultConnection: >
+        Host=postgres;Port=5432;Database=workflow_db;
+        Username=workflow_user;Password=workflow_pass
+      Jwt__Secret:        "${JWT_SECRET:-CHANGE_THIS_SECRET_KEY_32_CHARS_MIN}"
+      Jwt__Issuer:        WorkFlowApi
+      Jwt__Audience:      WorkFlowClient
+      Jwt__ExpiryMinutes: "60"
+    ports:
+      - "5000:8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  # ─── Frontend ────────────────────────────────────────────────────────────────
+  frontend:
+    build:
+      context: .
+      dockerfile: Dockerfile.frontend
+    container_name: workflow-frontend
+    restart: unless-stopped
+    ports:
+      - "4000:80"
+    depends_on:
+      - api
+
+volumes:
+  postgres_data:

@@ -1,0 +1,7 @@
+workflow-web/node_modules
+workflow-web/dist
+workflow-web/.angular
+src/**/bin
+src/**/obj
+.github
+docs

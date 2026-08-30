@@ -1,0 +1,34 @@
+@use '@angular/material' as mat;
+
+// ─── Custom theme ──────────────────────────────────────────────────────────────
+$workflow-primary: mat.m2-define-palette(mat.$m2-blue-palette, 700);
+$workflow-accent:  mat.m2-define-palette(mat.$m2-orange-palette, A200);
+$workflow-warn:    mat.m2-define-palette(mat.$m2-red-palette);
+
+$workflow-theme: mat.m2-define-light-theme((
+  color: (
+    primary: $workflow-primary,
+    accent:  $workflow-accent,
+    warn:    $workflow-warn,
+  ),
+  typography: mat.m2-define-typography-config(),
+  density: 0,
+));
+
+@include mat.all-component-themes($workflow-theme);
+
+// ─── Reset & base ──────────────────────────────────────────────────────────────
+*, *::before, *::after { box-sizing: border-box; }
+
+html, body {
+  height: 100%;
+  margin: 0;
+  font-family: Roboto, 'Helvetica Neue', sans-serif;
+  background: #fafafa;
+}
+
+// ─── Scrollbar styling ─────────────────────────────────────────────────────────
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: #f1f1f1; }
+::-webkit-scrollbar-thumb { background: #bdbdbd; border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: #9e9e9e; }

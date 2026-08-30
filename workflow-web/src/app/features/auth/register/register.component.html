@@ -1,0 +1,88 @@
+<div class="auth-container">
+  <mat-card class="auth-card">
+    <mat-card-header>
+      <mat-card-title>
+        <span class="logo">WorkFlow</span>
+      </mat-card-title>
+      <mat-card-subtitle>Create your account</mat-card-subtitle>
+    </mat-card-header>
+
+    <mat-card-content>
+      @if (error()) {
+        <div class="error-banner">
+          <mat-icon>error_outline</mat-icon>
+          {{ error() }}
+        </div>
+      }
+
+      @if (success()) {
+        <div class="success-banner">
+          <mat-icon>check_circle</mat-icon>
+          Account created! Redirecting to login…
+        </div>
+      } @else {
+        <form [formGroup]="form" (ngSubmit)="onSubmit()" novalidate>
+          <div class="name-row">
+            <mat-form-field appearance="outline">
+              <mat-label>First Name</mat-label>
+              <input matInput formControlName="firstName" />
+              @if (form.controls.firstName.errors?.['required']) {
+                <mat-error>Required</mat-error>
+              }
+            </mat-form-field>
+
+            <mat-form-field appearance="outline">
+              <mat-label>Last Name</mat-label>
+              <input matInput formControlName="lastName" />
+              @if (form.controls.lastName.errors?.['required']) {
+                <mat-error>Required</mat-error>
+              }
+            </mat-form-field>
+          </div>
+
+          <mat-form-field appearance="outline" class="full-width">
+            <mat-label>Email</mat-label>
+            <input matInput type="email" formControlName="email" />
+            <mat-icon matPrefix>email</mat-icon>
+            @if (form.controls.email.errors?.['email']) {
+              <mat-error>Enter a valid email</mat-error>
+            }
+          </mat-form-field>
+
+          <mat-form-field appearance="outline" class="full-width">
+            <mat-label>Password</mat-label>
+            <input matInput type="password" formControlName="password" />
+            <mat-icon matPrefix>lock</mat-icon>
+            @if (form.controls.password.errors?.['minlength']) {
+              <mat-error>Minimum 8 characters</mat-error>
+            } @else if (form.controls.password.errors?.['pattern']) {
+              <mat-error>Must include uppercase letter and number</mat-error>
+            }
+            <mat-hint>Min. 8 chars, 1 uppercase, 1 number</mat-hint>
+          </mat-form-field>
+
+          <button
+            mat-raised-button
+            color="primary"
+            type="submit"
+            class="full-width submit-btn"
+            [disabled]="loading() || form.invalid"
+          >
+            @if (loading()) {
+              <mat-spinner diameter="20" />
+            } @else {
+              Create Account
+            }
+          </button>
+        </form>
+      }
+    </mat-card-content>
+
+    <mat-card-actions>
+      <p class="login-link">
+        Already have an account?
+        <a routerLink="/auth/login">Sign in</a>
+      </p>
+    </mat-card-actions>
+  </mat-card>
+</div>

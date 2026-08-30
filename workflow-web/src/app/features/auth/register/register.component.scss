@@ -1,0 +1,52 @@
+@use '../login/login.component' as login;
+
+.auth-container {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, #1976d2 0%, #42a5f5 100%);
+  padding: 16px;
+}
+
+.auth-card {
+  width: 100%;
+  max-width: 460px;
+
+  mat-card-header { justify-content: center; margin-bottom: 8px; }
+
+  .logo { font-size: 2rem; font-weight: 700; color: #1976d2; }
+}
+
+.name-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+
+  mat-form-field { width: 100%; }
+}
+
+.full-width { width: 100%; }
+.submit-btn { margin-top: 8px; height: 44px; }
+
+.error-banner {
+  display: flex; align-items: center; gap: 8px;
+  background: #ffebee; color: #c62828;
+  padding: 10px 14px; border-radius: 4px; margin-bottom: 16px;
+  font-size: 0.875rem;
+}
+
+.success-banner {
+  display: flex; align-items: center; gap: 8px;
+  background: #e8f5e9; color: #2e7d32;
+  padding: 10px 14px; border-radius: 4px; margin-bottom: 16px;
+  font-size: 0.875rem;
+}
+
+.login-link {
+  text-align: center; width: 100%; font-size: 0.875rem; color: rgba(0,0,0,0.6);
+  a { color: #1976d2; text-decoration: none; font-weight: 500;
+    &:hover { text-decoration: underline; } }
+}
+
+mat-card-actions { display: flex; justify-content: center; padding-bottom: 16px !important; }

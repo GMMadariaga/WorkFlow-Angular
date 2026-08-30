@@ -1,0 +1,57 @@
+.page {
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 24px;
+}
+
+.project-header {
+  margin-bottom: 24px;
+}
+
+.breadcrumb {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  color: rgba(0,0,0,0.54);
+  font-size: 0.875rem;
+  margin-bottom: 16px;
+
+  a { color: #1976d2; text-decoration: none;
+    &:hover { text-decoration: underline; } }
+
+  mat-icon { font-size: 1rem; width: auto; height: auto; }
+}
+
+.title-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  margin-bottom: 12px;
+
+  h1 { margin: 0; font-size: 1.6rem; }
+  .description { margin: 4px 0 0; color: rgba(0,0,0,0.6); }
+}
+
+.project-key {
+  background: #1976d2; color: white; border-radius: 6px;
+  font-weight: 700; font-size: 1rem;
+  min-width: 52px; height: 52px; padding: 0 10px;
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+}
+
+.meta-row {
+  display: flex;
+  gap: 20px;
+  color: rgba(0,0,0,0.54);
+  font-size: 0.85rem;
+
+  span { display: flex; align-items: center; gap: 4px; }
+  mat-icon { font-size: 1rem; width: auto; height: auto; }
+}
+
+.tab-content { padding-top: 16px; }
+
+.status-active    { background: #e8f5e9 !important; color: #2e7d32 !important; }
+.status-archived  { background: #f5f5f5 !important; color: #616161 !important; }
+.status-completed { background: #e3f2fd !important; color: #1565c0 !important; }

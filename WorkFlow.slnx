@@ -1,0 +1,8 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/WorkFlow.Api/WorkFlow.Api.csproj" />
+    <Project Path="src/WorkFlow.Application/WorkFlow.Application.csproj" />
+    <Project Path="src/WorkFlow.Domain/WorkFlow.Domain.csproj" />
+    <Project Path="src/WorkFlow.Infrastructure/WorkFlow.Infrastructure.csproj" />
+  </Folder>
+</Solution>

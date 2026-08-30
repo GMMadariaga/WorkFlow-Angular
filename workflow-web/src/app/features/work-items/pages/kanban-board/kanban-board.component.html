@@ -1,0 +1,148 @@
+<div class="board-container">
+  <!-- Toolbar -->
+  <div class="board-toolbar">
+    <div class="search-box">
+      <mat-form-field appearance="outline" subscriptSizing="dynamic">
+        <mat-icon matPrefix>search</mat-icon>
+        <input
+          matInput
+          placeholder="Search work items…"
+          (input)="searchTerm.set($any($event.target).value)"
+        />
+      </mat-form-field>
+    </div>
+
+    <div class="filter-row">
+      <mat-form-field appearance="outline" subscriptSizing="dynamic" style="width:160px">
+        <mat-label>Priority</mat-label>
+        <mat-select (selectionChange)="filterPriority.set($event.value)">
+          <mat-option [value]="null">All</mat-option>
+          @for (p of priorities; track p) {
+            <mat-option [value]="p">{{ p }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+
+      <button mat-raised-button color="primary" (click)="showCreateForm.set(!showCreateForm())">
+        <mat-icon>add</mat-icon> New Item
+      </button>
+    </div>
+  </div>
+
+  <!-- Create form inline -->
+  @if (showCreateForm()) {
+    <mat-card class="create-card">
+      <mat-card-header>
+        <mat-card-title>Create Work Item</mat-card-title>
+      </mat-card-header>
+      <mat-card-content>
+        <form [formGroup]="createForm" (ngSubmit)="onCreateItem()">
+          <div class="form-grid">
+            <mat-form-field appearance="outline" class="span-2">
+              <mat-label>Title *</mat-label>
+              <input matInput formControlName="title" />
+              @if (createForm.controls.title.errors?.['required']) {
+                <mat-error>Title is required</mat-error>
+              }
+            </mat-form-field>
+
+            <mat-form-field appearance="outline" class="span-2">
+              <mat-label>Description</mat-label>
+              <textarea matInput formControlName="description" rows="2"></textarea>
+            </mat-form-field>
+
+            <mat-form-field appearance="outline">
+              <mat-label>Priority</mat-label>
+              <mat-select formControlName="priority">
+                @for (p of priorities; track p) {
+                  <mat-option [value]="p">{{ p }}</mat-option>
+                }
+              </mat-select>
+            </mat-form-field>
+          </div>
+
+          <div class="form-actions">
+            <button mat-button type="button" (click)="showCreateForm.set(false)">Cancel</button>
+            <button
+              mat-raised-button color="primary"
+              type="submit"
+              [disabled]="createForm.invalid || creating()"
+            >
+              @if (creating()) { Creating… } @else { Create }
+            </button>
+          </div>
+        </form>
+      </mat-card-content>
+    </mat-card>
+  }
+
+  @if (loading()) {
+    <mat-progress-bar mode="indeterminate" />
+  } @else {
+    <!-- Kanban Columns -->
+    <div class="kanban-board">
+      @for (column of columns; track column.status) {
+        <div class="kanban-column">
+          <div class="column-header" [style.border-color]="column.color">
+            <span class="column-title">{{ column.label }}</span>
+            <span class="column-count">{{ itemsByStatus()[column.status].length }}</span>
+          </div>
+
+          <div
+            class="column-items"
+            cdkDropList
+            [id]="column.status"
+            [cdkDropListData]="itemsByStatus()[column.status]"
+            [cdkDropListConnectedTo]="getColumnIds()"
+            (cdkDropListDropped)="drop($event, column.status)"
+          >
+            @for (item of itemsByStatus()[column.status]; track item.id) {
+              <mat-card class="work-item-card" cdkDrag>
+                <!-- Drag placeholder -->
+                <div class="drag-placeholder" *cdkDragPlaceholder></div>
+
+                <mat-card-content>
+                  <div class="item-header">
+                    <span class="item-title">{{ item.title }}</span>
+                    <mat-icon
+                      class="priority-icon"
+                      [style.color]="priorityConfig[item.priority].color"
+                      [matTooltip]="'Priority: ' + item.priority"
+                    >
+                      {{ priorityConfig[item.priority].icon }}
+                    </mat-icon>
+                  </div>
+
+                  <div class="item-meta">
+                    @if (item.assigneeName) {
+                      <span class="assignee">
+                        <mat-icon>person</mat-icon>
+                        {{ item.assigneeName }}
+                      </span>
+                    } @else {
+                      <span class="unassigned">Unassigned</span>
+                    }
+
+                    @if (item.dueDate) {
+                      <span class="due-date" [class.overdue]="item.dueDate! < today">
+                        <mat-icon>schedule</mat-icon>
+                        {{ item.dueDate | date:'MMM d' }}
+                      </span>
+                    }
+                  </div>
+                </mat-card-content>
+              </mat-card>
+            }
+
+            @if (itemsByStatus()[column.status].length === 0) {
+              <div class="empty-column">
+                <mat-icon>inbox</mat-icon>
+                <span>Drop here</span>
+              </div>
+            }
+          </div>
+        </div>
+      }
+    </div>
+  }
+</div>
